@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body style="">
+    <div style="display: flex; justify-content: center; flex-direction: column">
+      <div class="top" style="display: flex; justify-content: center">
+        <input
+          type="text"
+          placeholder="enter a word"
+          style="
+            width: 300px;
+            height: 30px;
+            border: none;
+            border-radius: 10px;
+            background-color: rgb(231, 231, 231);
+          "
+        />
+        <!-- <button id="rus">rus</button> -->
+        <button
+          id="eng"
+          style="width: 40px; height: 30px; border: none; margin-left: 10px"
+        >
+          Rus
+        </button>
+      </div>
+
+      <div
+        class="container"
+        style="display: flex; align-items: center; flex-direction: column"
+      >
+        <div class="main" style="display: flex; align-items: center">
+          <h1></h1>
+          <br />
+          <span style="margin-left: 20px"></span>
+          <button
+            class=""
+            id="audio"
+            style="
+              display: none;
+              border-radius: 50%;
+              width: 50px;
+              height: 50px;
+              border: none;
+              margin-left: 30px;
+              background-color: violet;
+            "
+          >
+            >
+          </button>
+        </div>
+        <h2 id="type"></h2>
+        <p id="bir" style="max-width: 400px"></p>
+        <p id="eki" style="max-width: 400px"></p>
+        <p id="uw" style="max-width: 400px"></p>
+        <h2 id="synonyms"></h2>
+        <h2 id="type2"></h2>
+        <p id="def2"></p>
+      </div>
+    </div>
+  </body>
+  <script>
+    const btnRus = document.querySelector("#rus");
+    const btnEng = document.querySelector("#eng");
+    const playAudio = document.querySelector("#audio");
+
+    const inputWord = document.querySelector("input");
+    const containerH2 = document.querySelector(".main h1");
+    const containerP = document.querySelector("#bir");
+    const containereki = document.querySelector("#eki");
+    const containeruw = document.querySelector("#uw");
+    const type = document.querySelector("#type");
+    const type2 = document.querySelector("#type2");
+    const def2 = document.querySelector("#def2");
+
+    const synonyms = document.querySelector("#synonyms");
+
+    const containerSpan = document.querySelector(".main span");
+
+    const container = document.querySelector(".container");
+    let audioUrl = "";
+
+    btnEng.addEventListener("click", async function () {
+      const text = inputWord.value;
+      playAudio.style.display = "block";
+      const newUrl = `https://api.dictionaryapi.dev/api/v2/entries/en/${text}`;
+      const newPromise = await fetch(newUrl);
+      const newData = await newPromise.json();
+
+      const URL = `https://api.mymemory.translated.net/get?q=${text}&langpair=en|ru`;
+      const promise = await fetch(URL);
+      const data = await promise.json();
+      //   container.innerHTML = "";
+      containerP.innerText = `MEANING: ${newData[0].meanings[0].definitions[0].definition}`;
+      containereki.innerText = `${newData[0].meanings[0].definitions[1].definition}`;
+      containeruw.innerText = `${newData[0].meanings[0].definitions[2].definition}`;
+      def2.innerText = `MEANING: ${newData[0].meanings[1].definitions[0].definition}`;
+
+      type.innerText = `${newData[0].meanings[0].partOfSpeech}`;
+      type2.innerText = `${newData[0].meanings[1].partOfSpeech}`;
+
+      synonyms.innerText = `synonyms:${newData[0].meanings[0].synonyms[0]}`;
+      containerH2.innerText = `${data.matches[0].translation}`;
+      containerSpan.innerText = `${newData[0].phonetic}`;
+      console.log(newData);
+      audioUrl = newData[0].phonetics[0].audio;
+    });
+
+    playAudio.addEventListener("click", async function () {
+      if (audioUrl) {
+        const audio = new Audio(audioUrl);
+
+        audio.play();
+      } else {
+        console.log("Audio табылмады");
+      }
+    });
+    // btnRus.addEventListener("click", async function () {
+    //   const text = inputWord.value;
+    //   const URL = `https://api.mymemory.translated.net/get?q=${text}&langpair=en|ru`;
+    //   const promise = await fetch(URL);
+    //   const data = await promise.json();
+    //   container.innerHTML = "";
+    //   container.innerText = `${data.matches[0].translation}`;
+    //   console.log(data);
+    // });
+  </script>
+</html>
